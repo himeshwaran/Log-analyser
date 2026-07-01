@@ -1,0 +1,9 @@
+flask
+pandas
+scikit-learn
+scapy
+python-evtx
+matplotlib
+requests
+python-dotenv
+numpy

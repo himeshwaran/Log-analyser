@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block header %}⚙️ Application Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h4 class="mb-4">Intelligence Configuration</h4>
+            <form action="/settings" method="POST">
+                <div class="mb-3">
+                    <label for="vt_api_key" class="form-label">VirusTotal API Key</label>
+                    <input type="password" class="form-control" id="vt_api_key" name="vt_api_key"
+                        value="{{ config.vt_api_key }}" placeholder="Your API key for IOC reputation...">
+                    <div class="form-text">Used to fetch reputation scores for IPs and Hashes.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="openrouter_api_key" class="form-label">OpenRouter API Key (Nemotron)</label>
+                    <input type="password" class="form-control" id="openrouter_api_key" name="openrouter_api_key"
+                        value="{{ config.openrouter_api_key }}" placeholder="Your OpenRouter API key...">
+                    <div class="form-text">Required for NVIDIA Nemotron AI log parsing and attack narrative generation.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="ai_summarizer_url" class="form-label">AI Summarization Endpoint</label>
+                    <input type="text" class="form-control" id="ai_summarizer_url" name="ai_summarizer_url"
+                        value="{{ config.ai_summarizer_url }}" placeholder="http://api.openai.com/v1/...">
+                    <div class="form-text">Custom endpoint for high-level incident summarization.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="threat_intel_provider" class="form-label">Default Threat Intel Provider</label>
+                    <select class="form-select" id="threat_intel_provider" name="threat_intel_provider">
+                        <option value="VirusTotal" {% if config.threat_intel_provider=='VirusTotal' %}selected{% endif
+                            %}>VirusTotal</option>
+                        <option value="AbuseIPDB" {% if config.threat_intel_provider=='AbuseIPDB' %}selected{% endif %}>
+                            AbuseIPDB</option>
+                        <option value="Mock Intelligence" {% if config.threat_intel_provider=='Mock Intelligence'
+                            %}selected{% endif %}>Mock Intelligence (Demo)</option>
+                    </select>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="auto_check_iocs" name="auto_check_iocs" {% if
+                        config.auto_check_iocs %}checked{% endif %}>
+                    <label class="form-check-label" for="auto_check_iocs">
+                        Auto-extract and check IOCs on upload
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">Save Configuration</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

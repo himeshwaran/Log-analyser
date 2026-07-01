@@ -1,0 +1,6 @@
+Mar  5 10:15:01 ubuntu sshd[1245]: Failed password for invalid user admin from 192.168.1.45 port 53422 ssh2
+Mar  5 10:15:04 ubuntu sshd[1246]: Failed password for invalid user admin from 192.168.1.45 port 53423 ssh2
+Mar  5 10:15:07 ubuntu sshd[1247]: Failed password for invalid user admin from 192.168.1.45 port 53424 ssh2
+Mar  5 10:15:10 ubuntu sshd[1248]: Failed password for invalid user admin from 192.168.1.45 port 53425 ssh2
+Mar  5 10:15:13 ubuntu sshd[1249]: Failed password for invalid user admin from 192.168.1.45 port 53426 ssh2
+Mar  5 10:15:15 ubuntu sshd[1250]: Connection closed by invalid user admin 192.168.1.45 port 53426 [preauth]

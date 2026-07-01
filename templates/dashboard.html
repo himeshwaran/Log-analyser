@@ -1,0 +1,251 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}📊 Security Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3" data-html2canvas-ignore="true">
+    {% if stats %}
+    <div class="btn-group">
+        <button class="btn btn-outline-primary shadow-sm" onclick="exportHTML()"><i class="fas fa-code me-2"></i>Download HTML</button>
+        <button class="btn btn-primary shadow-sm" onclick="exportPDF()"><i class="fas fa-file-pdf me-2"></i>Download PDF</button>
+    </div>
+    {% endif %}
+</div>
+
+{% if ai_insight %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card p-4 border-primary bg-light">
+            <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-brain text-primary me-2"></i>
+                <h5 class="mb-0">Smart Security Summary</h5>
+            </div>
+            <div class="markdown-body">
+                {{ ai_insight|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if not stats %}
+<div class="alert alert-warning">Please upload a log file first to see the dashboard.</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm border-0">
+            <h6 class="text-secondary mb-1">Total Logs Scanned</h6>
+            <h2 class="text-primary">{{ stats.total_logs }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm border-0">
+            <h6 class="text-secondary mb-1">Anomalies Detected</h6>
+            <h2 class="text-danger">{{ stats.anomaly_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm border-0">
+            <h6 class="text-secondary mb-1">Anomaly Rate</h6>
+            <h2 class="text-warning">{{ "%.1f"|format(stats.anomaly_rate) }}%</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm border-0">
+            <h6 class="text-secondary mb-1">Critical Errors</h6>
+            <h2 class="text-dark">{{ stats.error_count }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card p-4 h-100 shadow-sm border-0">
+            <h5 class="mb-3 text-secondary"><i class="fas fa-chart-line me-2"></i>Security Event Timeline</h5>
+            <div class="text-center">
+                {% if chart_url %}
+                <img src="{{ url_for('static', filename=chart_url) }}" class="img-fluid rounded border"
+                    alt="Anomaly Chart">
+                {% else %}
+                <p class="py-5 text-muted">No charts available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm border-0">
+            <h5 class="mb-3 text-secondary"><i class="fas fa-project-diagram me-2"></i>Tactic Distribution</h5>
+            <div class="text-center">
+                {% if pie_chart_url %}
+                <img src="{{ url_for('static', filename=pie_chart_url) }}" class="img-fluid rounded border"
+                    alt="Tactic Pie">
+                {% else %}
+                <div class="py-5 text-muted">No MITRE data detected.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if network_stats %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm border-0">
+            <h5 class="text-primary mb-3"><i class="fas fa-upload me-2"></i>Top Source IPs</h5>
+            <div class="list-group list-group-flush">
+                {% for ip, count in network_stats.top_src_ips.items() %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <code>{{ ip }}</code>
+                    <span class="badge bg-primary rounded-pill">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm border-0">
+            <h5 class="text-info mb-3"><i class="fas fa-download me-2"></i>Top Dest IPs</h5>
+            <div class="list-group list-group-flush">
+                {% for ip, count in network_stats.top_dst_ips.items() %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <code>{{ ip }}</code>
+                    <span class="badge bg-info rounded-pill">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm border-0">
+            <h5 class="text-success mb-3"><i class="fas fa-network-wired me-2"></i>Protocol Breakdown</h5>
+            <div class="mt-2">
+                {% for proto, count in network_stats.protocols.items() %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-bold">{{ proto }}</span>
+                    <span class="text-muted small">{{ count }} pkts</span>
+                </div>
+                <div class="progress mb-3" style="height: 6px;">
+                    <div class="progress-bar bg-success" style="width: 100%;"></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+<!-- Full Report Sections for PDF Download -->
+<div id="full-report-sections" class="d-none">
+    {% if anomalies %}
+    <div class="html2pdf__page-break"></div>
+    <div class="mt-5 p-4 bg-white">
+        <h3 class="mb-4 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Anomaly Logs</h3>
+        <div class="table-responsive" style="font-size: 0.85rem;">
+            {{ anomalies|safe }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if mitre_data %}
+    <div class="html2pdf__page-break"></div>
+    <div class="mt-5 p-4 bg-white">
+        <h3 class="mb-4 text-primary"><i class="fas fa-crosshairs me-2"></i>MITRE ATT&CK Mapping</h3>
+        <table class="table table-bordered table-striped" style="font-size: 0.9rem;">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tactic</th>
+                    <th>Technique</th>
+                    <th>Description</th>
+                    <th>Incidents</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in mitre_data %}
+                <tr>
+                    <td class="fw-bold">{{ item.mitre_tactic }}</td>
+                    <td><code>{{ item.mitre_technique }}</code></td>
+                    <td>{{ item.mitre_description }}</td>
+                    <td class="text-center"><span class="badge bg-danger">{{ item.count }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if ioc_list %}
+    <div class="html2pdf__page-break"></div>
+    <div class="mt-5 p-4 bg-white">
+        <h3 class="mb-4 text-info"><i class="fas fa-search-location me-2"></i>Threat Intelligence</h3>
+        <table class="table table-bordered table-striped" style="font-size: 0.9rem;">
+            <thead class="table-dark">
+                <tr>
+                    <th>Type</th>
+                    <th>Indicator</th>
+                    <th>Reputation</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ioc in ioc_list %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ ioc.type }}</span></td>
+                    <td><code>{{ ioc.value }}</code></td>
+                    <td class="text-center">
+                        {% if ioc.get('malicious', 0) > 0 %}
+                            <span class="badge bg-danger">{{ ioc.get('malicious', 0) }} / {{ ioc.get('total', 0) }}</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ ioc.get('malicious', 0) }} / {{ ioc.get('total', 0) }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ ioc.get('details', 'N/A') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function exportHTML() {
+        const extraSec = document.getElementById('full-report-sections');
+        if(extraSec) extraSec.classList.remove('d-none');
+        
+        const pageHTML = document.documentElement.outerHTML;
+        
+        if(extraSec) extraSec.classList.add('d-none');
+
+        const blob = new Blob([pageHTML], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Security_Dashboard_Report.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    async function exportPDF() {
+        const element = document.querySelector('.main-content');
+        const extraSec = document.getElementById('full-report-sections');
+        if(extraSec) extraSec.classList.remove('d-none');
+        
+        const opt = {
+            margin:       [0.3, 0.3],
+            filename:     'Security_Dashboard_Report.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' },
+            pagebreak:    { mode: ['css', 'legacy'] }
+        };
+        
+        await html2pdf().set(opt).from(element).save();
+        if(extraSec) extraSec.classList.add('d-none');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{
+    "vt_api_key": "YOUR_VIRUSTOTAL_API_KEY",
+    "openrouter_api_key": "YOUR_OPENROUTER_API_KEY",
+    "ai_summarizer_url": "",
+    "threat_intel_provider": "VirusTotal",
+    "auto_check_iocs": true
+}

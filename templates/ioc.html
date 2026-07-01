@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block title %}Threat Intelligence{% endblock %}
+{% block header %}🔍 Indicators of Compromise (IOCs){% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h4 class="mb-4">Extracted Indicators & Reputation</h4>
+
+            {% if not ioc_list %}
+            <div class="alert alert-info py-5 text-center">
+                <i class="fas fa-search-minus fa-3x mb-3 text-secondary"></i>
+                <p class="mb-0">No network indicators or file hashes were found in the uploaded logs.</p>
+            </div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Reputation</th>
+                            <th>Score</th>
+                            <th>Provider</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ioc in ioc_list %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ ioc.type }}</span></td>
+                            <td><code>{{ ioc.value }}</code></td>
+                            <td>
+                                {% if ioc.status == 'Malicious' %}
+                                <span class="badge bg-danger"><i
+                                        class="fas fa-skull-crossbones me-1"></i>Malicious</span>
+                                {% elif ioc.status == 'Suspicious' %}
+                                <span class="badge bg-warning text-dark"><i
+                                        class="fas fa-exclamation-triangle me-1"></i>Suspicious</span>
+                                {% elif ioc.status == 'Clean' %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Clean</span>
+                                {% else %}
+                                <span class="badge bg-info">Processing...</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 10px; width: 100px;">
+                                    <div class="progress-bar {% if ioc.score > 70 %}bg-danger{% elif ioc.score > 30 %}bg-warning{% else %}bg-success{% endif %}"
+                                        role="progressbar" style="width: {{ ioc.score }}%;"></div>
+                                </div>
+                                <small>{{ ioc.score }}/100</small>
+                            </td>
+                            <td><small class="text-muted">{{ ioc.provider }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

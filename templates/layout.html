@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Log Anomaly Detector | {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            background-color: #212529;
+            color: #ffffff;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            padding-top: 60px;
+        }
+
+        .sidebar .nav-link {
+            color: #adb5bd;
+            padding: 10px 20px;
+            margin: 5px 0;
+            transition: 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="px-4 mb-4">
+            <h4 class="text-white"><i class="fas fa-shield-halved me-2"></i>Log Analyser</h4>
+        </div>
+        <nav class="nav flex-column mt-4">
+            <a class="nav-link {% if active_page == 'home' %}active{% endif %}" href="/"><i
+                    class="fas fa-upload me-2"></i>Upload Center</a>
+            <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="/dashboard"><i
+                    class="fas fa-chart-line me-2"></i>Dashboard</a>
+            <a class="nav-link {% if active_page == 'anomalies' %}active{% endif %}" href="/anomalies"><i
+                    class="fas fa-triangle-exclamation me-2"></i>Anomaly Logs</a>
+            <a class="nav-link {% if active_page == 'mitre' %}active{% endif %}" href="/mitre"><i
+                    class="fas fa-crosshairs me-2"></i>MITRE ATT&CK</a>
+            <a class="nav-link {% if active_page == 'ioc' %}active{% endif %}" href="/ioc"><i
+                    class="fas fa-search-location me-2"></i>Threat Intel</a>
+            <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="/settings"><i
+                    class="fas fa-cog me-2"></i>Settings</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <header class="navbar navbar-expand-lg mb-4 rounded px-3">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1 text-primary">{% block header %}{% endblock %}</span>
+                <div class="ms-auto">
+                    <span class="badge bg-light text-dark border"><i class="fas fa-clock me-1"></i>Last update: {{
+                        last_update or "N/A" }}</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="container-fluid">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
